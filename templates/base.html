@@ -1,0 +1,13 @@
+{% load static %}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}VolunteerConnect{% endblock %}</title><link rel="stylesheet" href="{% static 'roster/app.css' %}"></head>
+<body><div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+<header class="topbar glass"><a class="brand" href="{% url 'dashboard' %}"><span class="brand-mark">✦</span><span>Volunteer<span class="brand-light">Connect</span></span></a>
+<nav><a href="{% url 'dashboard' %}">Overview</a><a href="{% url 'shift_list' %}">Find shifts</a><a href="{% url 'announcements' %}">Updates</a>{% if user.role != 'VOLUNTEER' %}<a href="{% url 'audit_log' %}">Audit</a>{% endif %}</nav>
+<div class="user-area"><span class="role-pill">{{ user.get_role_display }}</span><span class="username">{{ user.display_name|default:user.username }}</span><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="icon-btn" title="Sign out">↗</button></form></div></header>
+<main class="page">
+{% if messages %}<div class="messages">{% for message in messages %}<div class="toast {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+{% block content %}{% endblock %}</main>
+<footer>VolunteerConnect <span>•</span> Live Shift Planner <span class="live-dot"></span> Live sync enabled</footer>
+<script src="{% static 'roster/app.js' %}"></script>{% block scripts %}{% endblock %}
+</body></html>

@@ -1,0 +1,98 @@
+
+{% extends "base.html" %}
+{% block title %}{{ shift.title }} · VolunteerConnect{% endblock %}
+{% block content %}
+
+<a class="back-link" href="{% url 'shift_list' %}">← All shifts</a>
+
+<section class="detail-layout">
+    <article class="detail-card glass">
+        <span class="tag">{{ shift.zone.name }}</span>
+        <p class="eyebrow">{{ shift.event.title }}</p>
+        <h1>{{ shift.title }}</h1>
+
+        <p class="muted">
+            {{ shift.description|default:"Join the team and help make this event a success." }}
+        </p>
+
+        <div class="detail-facts">
+            <div>
+                <small>DATE & TIME</small>
+                <strong>{{ shift.starts_at|date:"l, d F Y" }}</strong>
+                <span>{{ shift.starts_at|date:"g:i A" }} – {{ shift.ends_at|date:"g:i A" }}</span>
+            </div>
+            <div>
+                <small>LOCATION</small>
+                <strong>{{ shift.event.location_label|default:"Location shared by organizer" }}</strong>
+            </div>
+            <div>
+                <small>CAPACITY</small>
+                <strong>
+                    <span id="detail-vacancies">{{ shift.vacancies }}</span>
+                    / {{ shift.capacity }} spots available
+                </strong>
+            </div>
+            <div>
+                <small>ZONE</small>
+                <strong>{{ shift.zone.name }}</strong>
+            </div>
+        </div>
+
+        {% if shift.required_role %}
+        <p class="notice">Preferred experience: {{ shift.required_role }}</p>
+        {% endif %}
+    </article>
+
+    <aside class="apply-card glass">
+        {% if user.role == 'VOLUNTEER' %}
+            <p class="eyebrow">YOUR PARTICIPATION</p>
+
+            {% if signup %}
+                <span class="status {{ signup.status|lower }}">
+                    {{ signup.get_status_display }}
+                </span>
+
+                <p class="muted">
+                    Your registration is currently {{ signup.get_status_display|lower }}.
+                </p>
+
+                {% if signup.status == 'PENDING' or signup.status == 'APPROVED' %}
+                <form method="post" action="{% url 'withdraw' signup.id %}">
+                    {% csrf_token %}
+                    <button class="secondary-btn full">Withdraw registration</button>
+                </form>
+                {% endif %}
+
+            {% else %}
+                <h2>Ready to help?</h2>
+                <p class="muted">
+                    Your place is reserved while your registration is reviewed.
+                </p>
+
+                <form method="post" action="{% url 'signup' shift.id %}">
+                    {% csrf_token %}
+                    <label>
+                        Note for coordinator
+                        <textarea name="note" maxlength="250" rows="3"
+                        placeholder="Optional experience or note…"></textarea>
+                    </label>
+
+                    <button class="primary-btn full"
+                    {% if shift.vacancies < 1 %}disabled{% endif %}>
+                        Request this shift →
+                    </button>
+                </form>
+            {% endif %}
+
+        {% else %}
+            <p class="eyebrow">COORDINATOR ACCESS</p>
+            <h2>Manage this opportunity</h2>
+            <p class="muted">
+                You are viewing this shift as an organizer or coordinator.
+                Volunteer registration is available only to volunteer accounts.
+            </p>
+        {% endif %}
+    </aside>
+</section>
+
+{% endblock %}
